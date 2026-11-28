@@ -60,3 +60,6 @@ New topic = new story + storyboard + (if needed) new scenes/characters. The engi
 
 ## Limits (say them, do not hide them)
 Hand-drawn 2.5D, not 3D or photoreal. Voice is offline English (Kokoro). Built-in scenes are bakery/street/shop themed (shopfront, bench, desk, clock, calendar, queue, promise, talk, finale, bakery, street) and cast Rosa/Dario/neighbours/crowd: other topics reuse the generic ones (calendar, clock, desk, queue, promise, talk, finale, street) and add 2-4 new scenes. Not verified on a real phone, on real GPUs/macOS, or by uploading to YouTube. Characters idle, turn, blink, talk and walk in, but do not walk across the frame.
+
+## Sound effects rule (all channels)
+Reuse first: `.claude/skills/rick-clips/sfx-library/` (37 effects; same library as Mathantcs1/gtm-engineer `video-factory/sfx-library`). If a cue is missing, look for a FREE licensed source first (check the licence at use time). ElevenLabs sound generation is the LAST resort; save every new effect into the library so future videos reuse it.
