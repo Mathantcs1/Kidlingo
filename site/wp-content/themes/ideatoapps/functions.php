@@ -73,6 +73,9 @@ add_action(
 		if ( is_page( 'blog' ) ) {
 			wp_enqueue_style( 'ideatoapps-blog', "$base/css/blog.css", array( 'ideatoapps-content' ), $ver( 'css/blog.css' ) );
 		}
+		if ( function_exists( 'ideatoapps_members_tools_gate_active' ) && ideatoapps_members_tools_gate_active() ) {
+			wp_enqueue_style( 'ideatoapps-post', "$base/css/post.css", array( 'ideatoapps-content' ), $ver( 'css/post.css' ) ); // the gate card styles.
+		}
 		if ( is_singular( 'post' ) ) {
 			wp_enqueue_style( 'ideatoapps-post', "$base/css/post.css", array( 'ideatoapps-content' ), $ver( 'css/post.css' ) );
 			wp_enqueue_script( 'ideatoapps-post', "$base/js/post.js", array(), $ver( 'js/post.js' ), array( 'in_footer' => true, 'strategy' => 'defer' ) );

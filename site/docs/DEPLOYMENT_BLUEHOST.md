@@ -21,6 +21,7 @@ mailboxes stay **off** until the mailboxes exist. The privacy policy, terms and 
 | G7 | **Express Checkout (Apple Pay / Google Pay) versus the live-Stripe guard.** The guard only hides the Stripe gateway at checkout while Stripe is in live mode. The Stripe plugin's Express Checkout buttons (product and cart pages) are another surface. Disable them while testing, and verify them before going live. A Stripe setting with no `testmode` value counts as live. | See `STRIPE_SETUP.md`, "Going live". |
 | G8 | **Legal pages are DRAFTS** and are still public and indexable. Have them reviewed, or set them to Draft/noindex until they are. | They say so on the page, but a draft is not a policy. |
 | G9 | **A backup exists and a restore has been tested** (section 7) before you take a real payment. | A broken update with no tested backup loses orders. |
+| G10 | **Members-only KDP tools are not readable by URL.** In a private window open `https://ideatoapps.net/tools/kdp/` (must show the sign-up card with status 403, or a blank page), `https://ideatoapps.net/tools/kdp/cover-creator.js` (same), and `https://ideatoapps.net/wp-content/plugins/ideatoapps-core/members/kdp/cover-creator.js.php` (must be **blank**: 403, 404 or an empty page, never code). During Phase A use the temporary URL. | The tools are meant for confirmed subscribers. Each file starts with a PHP guard line, so a direct request prints nothing even where `.htaccess` is ignored. After the first launch, if `/tools/kdp/` answers 404, open Settings > Permalinks and click Save. |
 
 ## 1. Before you start
 

@@ -88,6 +88,20 @@ describe('the real packages', () => {
     }
   });
 
+  it('ships the members-only KDP tools as guarded PHP files only, including the PDF library (a folder named vendor would be dropped)', () => {
+    const guard = "<?php defined( 'ABSPATH' ) || exit; ?>\n";
+    const files = names(core).filter((n) => n.startsWith('ideatoapps-core/members/kdp/'));
+    for (const must of ['index.html.php', 'cover-creator.html.php', 'cover-creator.js.php', 'kdp-rules.js.php', 'lib/pdf.min.js.php', 'lib/pdf.worker.min.js.php', 'site.css.php']) {
+      expect(files, must).toContain(`ideatoapps-core/members/kdp/${must}`);
+    }
+    for (const n of files) {
+      expect(n, n).toMatch(/\.php$/);
+      const head = execFileSync('unzip', ['-p', core, n], { maxBuffer: 16 * 1024 * 1024 }).subarray(0, guard.length).toString('utf8'); // the PDF worker is over 1 MB
+      if (!n.endsWith('/index.php')) expect(head, n).toBe(guard);
+    }
+    expect(files.some((n) => /\.(?:html?|js|css)$/.test(n)), 'no plain html, js or css under members/').toBe(false);
+  });
+
   it('can be run from the command line (npm script entry point)', () => {
     const cliOut = join(work, 'cli');
     execFileSync(process.execPath, [join(siteRoot, 'scripts', 'package-site.mjs'), '--out', cliOut], { encoding: 'utf8' });

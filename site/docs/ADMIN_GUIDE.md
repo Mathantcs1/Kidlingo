@@ -128,3 +128,15 @@ Left menu: **WooCommerce > Orders**.
 | A buyer says they cannot download | Their order must be Completed or Processing and not refunded. Ask them to sign in with the email used at purchase and open **My account > Downloads**. You cannot sign in as them; check the order status and email on the order instead. |
 | Checkout errors or a blank checkout | Open the page with the browser console open, note the red error, disable the most recent plugin, and ask a developer. |
 | Anything involving keys, payments going live or the zip being public | Stop and read `STRIPE_SETUP.md` and gate G3 in `DEPLOYMENT_BLUEHOST.md`. |
+
+## Members-only KDP tools (/tools/kdp/)
+
+A set of free author tools served only to confirmed newsletter subscribers (and to you): cover creator with KDP guides, PDF to JPEG/PNG, cover file checker, royalty calculator, metadata checker. They run in the visitor's browser; nothing they open is uploaded.
+
+- **Who gets in:** you (anyone who can manage options), or a visitor whose reader cookie names a **confirmed** subscriber, **while the newsletter sign-up switch is on**. Unsubscribing locks the tools at once. Everyone else sees the sign-up card (status 403, never cached, not indexed). **While the newsletter switch is off the tools are closed to the public** (unlike subscriber-only posts, which open): they are for subscribers, so they must not be public before sign-up exists.
+- **How subscribers get in:** the same free double opt-in as subscriber-only articles: sign up on the card, press **Confirm my sign-up** in the email; the tools open in that browser. On a new device they use "Email me a one-time link" on the card.
+- **Where the files live:** `wp-content/plugins/ideatoapps-core/members/kdp/*.php`, each starting with a PHP guard line so a direct request prints nothing (checked by a test). The route in `includes/members-tools.php` strips the guard and serves the real file. Do not move them or add a plain `.html` copy under the web root.
+- **Updating the tools:** run `node scripts/sync-kdp-tools.mjs <path to the kdp-free-tools folder>` (the source of the pages lives in the gtm-engineer repository), run the PHP and e2e tests, then upload the new plugin zip.
+- **Limit to know:** the tools run in the browser, so a subscriber who opens them holds the code. This is a gate on who may load them, not copy protection.
+- **Later:** the `ideatoapps_members_tools_can_view` filter lets buyers or a paid plan open the tools too.
+- **KDP limits** inside the tools (ebook cover rules, 7 keywords, 4,000-character description, banned title terms, the paperback print-cost estimate) are written from memory of KDP's help pages and are **unverified**: check them against KDP before relying on them.
