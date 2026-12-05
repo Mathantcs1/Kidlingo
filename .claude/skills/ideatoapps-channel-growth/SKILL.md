@@ -59,6 +59,24 @@ Pacing for no-demo videos (the screen is the proof, so it must change):
 
 Title style for no-demo videos: curiosity title built on the measured or sourced paradox (not a news headline). Use the search-phrase title only if people really search the topic.
 
+### What the analytics say about no-demo videos (use this to decide, re-run on new data)
+Organic long-form, 6 Nov - 4 Dec 2026 (Studio CSV; types assigned from titles/content; n is tiny, so these are leanings, not proof):
+| Type | n | Impression-weighted CTR | Avg % viewed (simple mean) |
+|---|---|---|---|
+| Demo / setup-led (Ergo, MCP skills, 7 Skills, Cheated) | 4 | 3.39% | 21.1% |
+| Listicle / roundup (SaaS, Build for $0) | 2 | 2.24% | 29.5% |
+| Story / case study (Anthropic API) | 1 | 0.84% | 30.8% |
+| News explainer (Workspace apps) | 1 | 2.32% | 32.8% |
+| Shorts (3 organic) | 3 | n/a | 34.1% |
+
+Reading: no-demo videos RETAIN better than demo/setup videos (about 30-33% vs 21%) but get CLICKED less (0.84-2.32% vs 3.39%). Demo/setup videos get clicks (search intent) and then leak early. So:
+1. **No-demo videos: packaging is the first lever, structure second.** Fix title and thumbnail (curiosity title on the sourced paradox) before touching the cut. Google also reported the Anthropic story's Browse viewers watched about 98% while Suggested CTR was 0.53%: a strong story with a weak package.
+2. **Do not over-restructure what already holds.** For story/news videos only remove what leaks: analogies over 10 s and any intro before the surprising fact. Keep the narrative order.
+3. **Demo/setup videos: structure is the first lever** (payoff first, no agenda), because they already earn clicks.
+4. **Listicles hold when each item shows real UI** (Google: retention held on the Excalidraw / Public APIs / Dify items, dropped on narrated licence lists). Keep real UI per item.
+5. **Choose the format by the search intent behind the topic:** people searching "how to / setup / install / cost" want a demo or setup video; stories, news and opinion are browse/Suggested content and live or die on the title and thumbnail.
+6. **Tag every new video with its type** in the script header (demo-setup / listicle / story / news / concept / opinion / research / Short) so the next analytics review can compare types with more than n=1. Re-run this table after every 5 uploads; change a rule only if two or more videos of that type point the same way.
+
 ## Shorts blueprint (45-60 s)
 Visual hook at 0:00 (a real result, a sourced number on screen, or an animated diagram if there is no demo), first spoken line within 3 s, one idea, no statistics lecture, subscribe ask (about 3 s) last. On-niche only: Claude Code, MCP, AI coding agents, self-hosting, building apps. No general science/nature Shorts unless Studio's subscribers-by-content shows they bring subscribers.
 
