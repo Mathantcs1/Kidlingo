@@ -18,11 +18,3 @@ Source: YouTube Studio export (Table/Chart/Totals CSV) plus a transcript-level r
 ## Open items
 - Table shows 509 subscribers total but per-video column sums to 17: check Studio subscribers-by-content.
 - Scripts of most published videos are not in the repos; the skill templates (`ideatoapps-reference-video` Phase 3: "cold open + plan + poll") and the harness v2 script ("WHY STAY" agenda block) match the leak pattern.
-
-## By video type (computed from the CSV; types assigned by title/content, n is tiny)
-- demo/setup (q6YKaMS2Yms, wDWm7_ogRDk, dSCC1a-RgH4, pwyVqUSbRqg): 5,045 impressions, weighted CTR 3.39%, mean % viewed 21.1.
-- listicle (5dGtGifkIAU, sgl-CTyLqpI): 1,925 impressions, weighted CTR 2.24%, 29.5.
-- story (gvRY1e5LcGg): 478 impressions, CTR 0.84%, 30.8 (Google: Browse viewers watched about 98%, Suggested CTR 0.53%).
-- news explainer (dRdaNIhtjmo): 259 impressions, CTR 2.32%, 32.8.
-- Shorts (-wLStg1l7tc, 0kpDYb60BFI, uD1t4HZ7dZM): mean % viewed 34.1; impressions are not the main source for Shorts.
-Not in the export (published after it or unlisted): Ai2 "fake internet" story (Google: 7.04% CTR, 44% AVD, 5 views), job-agent video, whale Short.
