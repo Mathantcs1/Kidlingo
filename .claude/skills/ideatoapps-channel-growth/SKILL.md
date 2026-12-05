@@ -13,9 +13,9 @@ Built from the 6 Nov - 4 Dec 2026 Studio export plus a transcript-level review. 
 - Shorts ran 2:23-2:59, off-niche. Standing rule is 45-60 s.
 
 ## Hard rules (apply to every script before any voice credit is spent)
-1. **Proof first (0:00-0:12).** A real clip of the thing the title promises (terminal result, failure, finished app). No logo, no "in this video", no channel intro.
+1. **Proof first (0:00-0:12).** Real evidence of what the title promises. Demo videos: the terminal result, failure or finished app. No-demo videos: the strongest real evidence from the table in "Videos without a demo" below. No logo, no "in this video", no channel intro.
 2. **Stakes (0:12-0:30).** Two sentences about the problem or gap. Speak to the viewer ("you"). Open one loop and pay it off by name.
-3. **Do it first (0:30-3:30).** Setup or live demo comes before theory. Define a term in ONE sentence, only when the screen needs it. Analogy cap: 10 s.
+3. **Payoff first (0:30-3:30).** Demo videos: setup or live demo comes before theory. No-demo videos: the core answer or story turn comes before background. Define a term in ONE sentence, only when the screen needs it. Analogy cap: 10 s.
 4. **Theory after proof (3:30+).** Benchmarks, licences, architecture, caveats come after the viewer saw it work. Benchmarks: at most 20 s of reading, the rest as a visual table.
 5. **No spoken agenda or table of contents.** Chapters in the description do that job. No poll, "stay to the end" or housekeeping before the first payoff.
 6. **Limits are premise, not confession.** Honest-demo rule stays: never fake output, never hide a failure. If something cannot be run, state it in the cold open as the design of the test ("free tier only, here is what that proves"), never as a mid-video "I could not run this".
@@ -27,18 +27,43 @@ Built from the 6 Nov - 4 Dec 2026 Studio export plus a transcript-level review. 
 ## Long-form blueprint (8-12 min)
 | Time | Job |
 |---|---|
-| 0:00-0:12 | Proof clip |
+| 0:00-0:12 | Proof (demo clip, or real sourced evidence for no-demo videos) |
 | 0:12-0:30 | Stakes + one open loop |
-| 0:30-3:30 | Setup / live demo |
+| 0:30-3:30 | Setup / live demo, or the main answer / story turn for no-demo videos |
 | 3:30-end | Why it works, limits, benchmarks, caveats (each chapter ends in a hook) |
 | last 40 s | Comment question, then subscribe line |
-Stories and analysis (no setup): open on the single most surprising fact, still no metaphors before minute 2.
+Stories and analysis (no setup): see "Videos without a demo" below; open on the single most surprising sourced fact, still no metaphors before minute 2.
+
+## Videos without a demo (news, explainers, analysis, opinion, comparisons, stories)
+Rule: **every claim gets evidence on screen, and the main answer comes before the background.** Never fake a demo to fill the gap. Never use stock footage as "proof". Demo-less is fine; unsupported is not.
+
+Proof options for 0:00-0:12, strongest first (all must be real and in the facts block):
+| Video type | Proof clip at 0:00 | Where the payoff goes |
+|---|---|---|
+| Story / case study (e.g. an API rebuild, a failed launch) | The most surprising real fact as a big on-screen number or quote from a read source page (e.g. "98% of tests passed, 24% worked") | The turn of the story by 2:30, not after the background |
+| News / announcement | The primary source itself (changelog, post, doc line highlighted) + date read | What changes for the viewer and what to do, by 1:30 |
+| Concept explainer | The one diagram or before/after that answers the title question, animated, in the first 12 s | The one-sentence answer by 0:30; examples after |
+| Comparison / tool roundup | A single side-by-side result table (real numbers from real runs or the vendors' own published figures, labelled and dated) | Winner and why by 2:00; per-item detail after |
+| Opinion / prediction | The claim stated as a testable sentence + the strongest data point (source on screen) | Evidence for, then evidence against, then verdict |
+| Research / paper | The headline result figure from the paper, cropped and credited | Method after the viewer cares |
+
+Substitutes for the live demo (use two or more per video): primary-source screenshots (real, via page grabs), animated diagrams and timelines, charts built from real numbers, side-by-side tables, on-screen quotes with source and date, kinetic-text key numbers, short real screen recordings of the actual doc or repo (no AI footage unless the owner approves a quoted cost).
+
+Pacing for no-demo videos (the screen is the proof, so it must change):
+- A new visual every 5-8 s; no talking-head-style static card longer than 8 s.
+- Open loop in the first 30 s, payoff by name later, chapter-boundary mini-hooks as usual.
+- Replace "show, don't tell" with "source, don't assert": every number appears on screen with its source label.
+- Analogy cap stays 10 s; define a term in one sentence only when the screen needs it.
+- Add one "what you can do with this" beat (a command, a checklist, a decision rule) so the viewer leaves with an action even without a demo.
+- Keep the honesty rule: label "reported" vs "measured by us"; if something is opinion, say so.
+
+Title style for no-demo videos: curiosity title built on the measured or sourced paradox (not a news headline). Use the search-phrase title only if people really search the topic.
 
 ## Shorts blueprint (45-60 s)
-Visual hook at 0:00, first spoken line within 3 s, one idea, no statistics lecture, subscribe ask (about 3 s) last. On-niche only: Claude Code, MCP, AI coding agents, self-hosting, building apps. No general science/nature Shorts unless Studio's subscribers-by-content shows they bring subscribers.
+Visual hook at 0:00 (a real result, a sourced number on screen, or an animated diagram if there is no demo), first spoken line within 3 s, one idea, no statistics lecture, subscribe ask (about 3 s) last. On-niche only: Claude Code, MCP, AI coding agents, self-hosting, building apps. No general science/nature Shorts unless Studio's subscribers-by-content shows they bring subscribers.
 
 ## Five-job gate (run before approval)
-Stop (title + thumbnail + first 2 s), Stay (no leak in first 90 s), Feel (a surprise or loss avoided about every 60 s), Finish (payoff earlier than the most patient viewer waits), Send (one sentence a viewer could tell a friend). REJECT the script if: no proof clip, first demo later than 3:30, agenda/poll before payoff, or analogy over 10 s.
+Stop (title + thumbnail + first 2 s), Stay (no leak in first 90 s), Feel (a surprise or loss avoided about every 60 s), Finish (payoff earlier than the most patient viewer waits), Send (one sentence a viewer could tell a friend). REJECT the script if: no proof (real evidence on screen in the first 12 s), first payoff (demo or main answer) later than 3:30, agenda/poll before payoff, or analogy over 10 s.
 
 ## Titles and thumbnails
 - Pick on purpose: **search title** (the exact phrase people type; for setup/how-to/cost) or **curiosity title** (a measured number, paradox or failure; for story/analysis/Suggested).
