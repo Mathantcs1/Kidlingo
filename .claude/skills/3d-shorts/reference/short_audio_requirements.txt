@@ -1,0 +1,7 @@
+pykokoro[coreml]
+elevenlabs
+pydub
+ffmpeg-python
+python-dotenv
+numpy
+audioop-lts; python_version >= "3.13"

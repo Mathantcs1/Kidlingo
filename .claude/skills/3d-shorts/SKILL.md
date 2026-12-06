@@ -7,7 +7,7 @@ description: Turn ANY script (or a topic) into a finished ~57 s vertical 3D-cart
 
 `S3` = folder of this SKILL.md. Output spec (always): **1080x1920, 30 fps, 55-67 s, mp4 (h264+aac) with voice, music, SFX at -14 LUFS (+-1), true peak <= -1 dBFS, plain white bold captions with black stroke (word-synced, 1-3 words), voice-over mp3, QA pass list, contact sheet.** Worked example: `$S3/examples/lustig/` (script, tagged script, make_film.py, contact sheet). Read `reference/LESSONS.md` BEFORE authoring (it lists every trap that cost hours) and `reference/CAST_AND_FACES.md` for names.
 
-Engine: the open three.js film kit (CC BY 4.0, github.com/NurMohammadDuari/ricksclips-animation-skill: film.json plan -> `tools/film_plan.py` gates -> `templates/threejs_film/render.mjs`). It is cloned by setup, never vendored. Credit it in `CREDITS`. Voice: offline Kokoro (Apache-2.0) via the Lemo-Opuscar library (MIT).
+Engine: the open three.js film kit (CC BY 4.0, github.com/NurMohammadDuari/ricksclips-animation-skill: film.json plan -> `tools/film_plan.py` gates -> `templates/threejs_film/render.mjs`). It is cloned by setup, never vendored. Credit it in `CREDITS`. Voice: pykokoro/Kokoro (Apache-2.0) or ElevenLabs via `scripts/generate_short_audio.py`; older prosody path via Lemo-Opuscar (MIT).
 
 ## 0. Once per machine
 ```sh
@@ -19,14 +19,21 @@ In a Claude Code web session: attach the kit repo first (`add_repo NurMohammadDu
 ## 1. Brief (ask once, only what is missing)
 Script (or topic), **channel** (voice id + energy; copy `examples/channel.json`; never invent a channel's tone), music mood (tense|warm|wonder|dark). If only a topic: write the story (6-10 lines, ~150-170 words, hook in the first 3 s, one subject with one want, one turn, ending that echoes the opening, one-line moral, 100 % original, no one else's characters/channel) and **wait for approval**.
 
-## 2. Script -> voice (the voice follows the SCRIPT)
-Write `$WORK/episodes/<slug>/voice/script.txt` (one narration line per row; optional `[role=hook|build|twist|moral|calm|excited|dread speed= pitch= gain= pause=]`, `*stress*`, `|` pause). Roles are inferred when absent (first=hook bright/fast, "but/then/again/gone"=twist slower/lower with a beat, last=moral slowest/lowest, `?` rises, statements fall). Channel changes only the voice/base pace/energy.
+## 2. Script -> voice (voice follows the SCRIPT; visuals follow the VOICE)
+Write `$WORK/episodes/<slug>/voice/script.txt`: plain narration, optional `[SFX: name.wav]` tags where a hit should land (they play on the next word). Follow `reference/VOICE_SPEC.md` (the user's voice prompt: Kokoro `am_adam` or ElevenLabs Brian at 1.10x, zero dead air > 0.15 s, 80 Hz HPF + presence + compression, -14 LUFS, SFX -12 dB, BGM -26 dB ducked, mp3 44.1 kHz/192k). The channel picks the voice (`--voice`); pitch/pace/modulation come from the script's own beats.
 ```sh
 sh $S3/scripts/new_film.sh <slug>
-$LIB/.venv/bin/python $S3/scripts/voice.py $WORK/episodes/<slug>/voice/script.txt $WORK/episodes/<slug>/voice --channel channel.json
+python $S3/scripts/generate_short_audio.py $WORK/episodes/<slug>/voice/script.txt --engine kokoro \
+  --stems $WORK/episodes/<slug>/voice --out $WORK/episodes/<slug>/final/voiceover.mp3     # add --bgm / --voice / --engine elevenlabs
 ```
-Outputs `voice.wav`, `words.json` (flat, seconds), `prosody_report.md` (read it: pace 2.8-3.7 w/s, pauses <= 0.45 s), per-line wavs. The speech check must pass word for word (reword numerals/years; it retries with less pitch shift itself). Own voice instead (ElevenLabs/other): supply `voice.wav` + a flat `words.json` `[{w,s,e}]`.
-`python3 -c "import film_lib,sys; print('\n'.join(film_lib.anchors('voice/words.json')))"` (from the episode folder) prints `index:word#n@frame`: the table every time anchor comes from.
+(`scripts/voice.py` is the older per-line prosody engine; use it only if the script needs `[role=...]` shaping.) `--stems` writes `voice.wav` + flat `words.json`. `python3 -c "import film_lib; print('\n'.join(film_lib.anchors('voice/words.json')))"` (episode folder) prints `index:word#n@frame`: the table every visual time anchor comes from.
+
+**Visuals always follow the voice-over**: never time a shot by guess. Every station, caption, face/pose change, fx, mood, kick and SFX is anchored to a word index (or `{"s": sec}` from `words.json`); if the voice moves, re-run `--stems` and `build.sh plan`, never nudge frames by hand.
+
+**Script adjustment loop (allowed and expected)**: the script is not sacred. Edit it, re-voice and re-plan whenever the voice or the visuals demand it:
+- voice: ASR/pronunciation trouble (numerals/years, odd names), a 1-2 word clause, total outside 55-67 s (trim or add a line), pace outside 2.8-3.7 w/s, a pause >0.45 s;
+- visuals: a key noun that cannot be shown, two nouns closer than ~0.4 s (planner peak-speed FAIL), a line with nothing to see (add/reword the noun), a beat that needs a longer hold, no turn/twist line at ~60-70 %.
+Rules: keep the meaning, hook, turn and ending echo; keep facts true; change the fewest words; log every change in `episodes/<slug>/script_changes.md` (old -> new, reason) and tell the user in the final report. After any edit re-run voice, re-print the anchor table, then `plan` again.
 
 ## 3. Direct the film (the creative step: write `make_film.py`)
 Start from `make_film.py` (skeleton) and `examples/lustig/make_film.py`. Rules (Ricks-Clips, enforced by the planner gates):
