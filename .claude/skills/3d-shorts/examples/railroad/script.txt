@@ -1,9 +1,22 @@
-# Clickety-Clack Line. Source text as supplied; the dangling last fragment ("He sawed gaps in using about.") was left out because it is unfinished.
-He taps into a railroad every 39 feet. You see, two companies are racing to build a railroad along a canyon so deep you can't see the bottom. And whoever finishes first gets the whole country's business.
-[SFX: riser.wav] He's the youngest engineer on the job, and when his boss sees a finger-wide gap between every single rail, his face goes purple.
-[SFX: thud.wav] "You're wrecking my railroad!" But he won't close a single one.
-The other company lays their rails end to end, perfectly smooth, and finishes first. Their trains glide across the canyon without a sound, while his go clickety-clack over every gap.
-[SFX: whoosh.wav] The newspapers start calling it the Clickety-Clack Line, and everyone switches to the quiet trains.
-Then summer comes, and something weird happens. His gaps start shrinking. In May, you can fit a coin in them. By July, barely a sheet of paper, and his boss is thrilled. "See? Even your gaps know you were wrong."
-Meanwhile, on the perfect railroad, the rails have started groaning in the afternoon sun, pushing against each other like they want to get out.
-[SFX: riser.wav] On the hottest day anyone can remember, his gaps finally close, rail touching rail, and halfway across the canyon, [SFX: thud.wav] the perfect railroad kicks sideways like a snake, right as a train rolls onto it.
+# Clickety-Clack Line, rewritten in the deadpan-escalating style. Facts as supplied; the unfinished last fragment of the source ("He sawed gaps in using about.") is omitted.
+He is the youngest engineer on a railroad crew, and he does something strange.
+[SFX: hammer_nail.wav] Every 39 feet, he leaves a finger-wide gap between two rails.
+Two companies race to lay track across a canyon with no visible bottom.
+Whoever finishes first wins the whole country's business.
+His boss sees the gaps, and his face turns purple.
+"You're wrecking my railroad," he yells, | and orders him to close them.
+He refuses to close a single one.
+The rival company lays perfectly smooth rails, end to end, and finishes first.
+[SFX: whoosh_cut.wav] Their trains glide across the canyon without a sound.
+His trains go [SFX: train_clack.wav] clickety-clack over every single gap.
+The newspapers start calling his track the Clickety-Clack Line.
+Within weeks, | everyone switches to the quiet trains.
+Then summer arrives, and something weird starts happening to his track.
+In May, you can still fit a coin in each gap.
+By July, barely a sheet of paper fits, and his boss is thrilled.
+"See? Even your gaps know you were wrong," the boss says.
+Meanwhile, the perfect railroad starts [SFX: metal_groan.wav] groaning in the afternoon sun.
+The rails push against each other like they want to escape.
+On the hottest day anyone can remember, his gaps finally close.
+Halfway across the canyon, | [SFX: heavy_impact.wav] the perfect railroad kicks sideways like a snake.
+A train rolls onto it at exactly that moment.

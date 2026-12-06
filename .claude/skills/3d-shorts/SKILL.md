@@ -26,7 +26,7 @@ sh $S3/scripts/new_film.sh <slug>
 python $S3/scripts/generate_short_audio.py $WORK/episodes/<slug>/voice/script.txt --engine kokoro \
   --stems $WORK/episodes/<slug>/voice --out $WORK/episodes/<slug>/final/voiceover.mp3     # add --bgm / --voice / --engine elevenlabs
 ```
-(`scripts/voice.py` is the older per-line prosody engine; use it only if the script needs `[role=...]` shaping.) `--stems` writes `voice.wav` + flat `words.json`. `python3 -c "import film_lib; print('\n'.join(film_lib.anchors('voice/words.json')))"` (episode folder) prints `index:word#n@frame`: the table every visual time anchor comes from.
+(Default delivery = `--style deadpan` (see VOICE_SPEC.md); `--style-guide` prints the script-writing rules; `--style drive` is the punchier preset. `scripts/voice.py` is the older per-line prosody engine; use it only if the script needs `[role=...]` shaping.) `--stems` writes `voice.wav` + flat `words.json`. `python3 -c "import film_lib; print('\n'.join(film_lib.anchors('voice/words.json')))"` (episode folder) prints `index:word#n@frame`: the table every visual time anchor comes from.
 
 **Visuals always follow the voice-over**: never time a shot by guess. Every station, caption, face/pose change, fx, mood, kick and SFX is anchored to a word index (or `{"s": sec}` from `words.json`); if the voice moves, re-run `--stems` and `build.sh plan`, never nudge frames by hand.
 

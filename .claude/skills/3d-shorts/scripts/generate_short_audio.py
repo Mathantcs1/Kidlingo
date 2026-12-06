@@ -2,10 +2,12 @@
 """Script file -> high-retention Shorts voice-over mix (output_mix.mp3).
 
 Engines : --engine kokoro (local, pykokoro) | --engine elevenlabs (API)
-Pipeline: parse [SFX: x.wav] tags -> TTS (+ timing) -> cut dead air > 0.15 s ->
-          voice chain (HPF 80 Hz, presence boost, compressor, -14 LUFS) ->
-          SFX at -12 dB on the exact word -> optional BGM at -26 dB under the
-          voice with sidechain ducking -> final -14 LUFS -> 44.1 kHz / 192 kbps mp3.
+Styles  : --style deadpan (default: brisk, matter-of-fact explainer, SFX-driven, no BGM)
+          --style drive   (punchy authoritative narrator, optional BGM)
+Pipeline: parse [SFX: x.wav] tags and | micro-beats -> TTS (+ timing) -> trim pauses ->
+          voice chain (HPF, presence, compressor, -14 LUFS) -> SFX on the exact word ->
+          optional --ambience bed / --bgm (ducked) -> final -14 LUFS -> 44.1 kHz / 192 kbps mp3.
+Extras  : --style-guide prints the script-writing template; --generate-script "topic" writes a script.
 """
 import argparse, base64, io, json, os, re, subprocess, sys, tempfile
 from pathlib import Path
@@ -14,10 +16,31 @@ import numpy as np
 from pydub import AudioSegment
 
 SR = 44100
-MAX_PAUSE = 0.15          # seconds of silence kept at most
+MAX_PAUSE = 0.15          # seconds of silence kept at most (overridden by the style preset)
+BEAT = 0.10               # length of a `|` micro-beat
+PRESETS = {
+    'deadpan': dict(kokoro_voice='am_michael:0.65,am_adam:0.35', eleven_voice='Brian', speed=1.14, pause=0.10,
+                    stability=0.55, similarity=0.80, style=0.25, hpf=85, eq='equalizer=f=3500:t=q:w=1.0:g=3',
+                    comp='acompressor=threshold=-20dB:ratio=3:attack=5:release=90:makeup=3', sfx_db=-11.0,
+                    words=(8, 14)),
+    'drive': dict(kokoro_voice='am_adam', eleven_voice='Brian', speed=1.10, pause=0.15,
+                  stability=0.45, similarity=0.80, style=0.0, hpf=80, eq='equalizer=f=4000:t=q:w=0.9:g=2.5',
+                  comp='acompressor=threshold=-20dB:ratio=3.5:attack=5:release=90:makeup=3', sfx_db=-12.0,
+                  words=(6, 18)),
+}
+STYLE_GUIDE = """STYLE GUIDE: deadpan-escalating storytelling (Zack D. Films style) - paste into an LLM, or use --generate-script
+- Present tense. Short punchy sentences, 8-14 words each. One idea per sentence.
+- Open on a calm, believable premise in plain words. Escalate one step at a time: each sentence makes it
+  slightly more absurd, the narrator never reacts. Matter-of-fact, no exclamation marks, no hype words.
+- Concrete nouns and numbers beat adjectives. Cause -> consequence. The punchline is the last 3-5 words.
+- Put '|' before a punchline or turn word for a 0.1 s micro-beat (max 1 per 2 sentences).
+- Literal foley only, on the trigger word: [SFX: tire_screech_crash.wav] [SFX: hammer_nail.wav]
+  [SFX: whoosh_cut.wav] [SFX: heavy_impact.wav]. About 1 per 6-8 s. The tag goes right BEFORE the word.
+- 55-65 s total (about 150-170 words). No intro, no outro, no call to action. End on the final consequence.
+- True stories only for facts; keep names, numbers and dates accurate."""
 SILENCE_DB = -52.0        # frame RMS below this (re peak-normalised voice) = silence
-TAG_RE = re.compile(r"\[\s*SFX\s*:\s*([^\]]+?)\s*\]", re.I)
-ELEVEN_VOICES = {'brian': 'nPczCjzI2devNBz1zQrb', 'adam': 'pNInz6obpgDQGcFmaJgB'}
+TAG_RE = re.compile(r"\[\s*SFX\s*:\s*([^\]]+?)\s*\]|(\|)", re.I)
+ELEVEN_VOICES = {'brian': 'nPczCjzI2devNBz1zQrb', 'adam': 'pNInz6obpgDQGcFmaJgB', 'liam': 'TX3LPaxmHKxFdv7VOQHJ'}
 
 
 def log(*a):
@@ -26,10 +49,10 @@ def log(*a):
 
 # ---------------------------------------------------------------- script parsing
 def parse_script(path):
-    """-> (clean_text, [(char_index_in_clean_text, sfx_name)]). Tag time = start of the next char."""
+    """-> (clean_text, sfx[(char_idx, name)], beats[char_idx]). A tag/beat time = start of the next char."""
     raw = Path(path).read_text(encoding='utf-8')
     raw = '\n'.join(l for l in raw.splitlines() if not l.lstrip().startswith('#'))
-    clean, tags, pos = '', [], 0
+    clean, tags, beats, pos = '', [], [], 0
 
     def add(txt):
         nonlocal clean
@@ -40,7 +63,10 @@ def parse_script(path):
 
     for m in TAG_RE.finditer(raw):
         add(raw[pos:m.start()])
-        tags.append((len(clean), m.group(1).strip()))
+        if m.group(2):
+            beats.append(len(clean))
+        else:
+            tags.append((len(clean), m.group(1).strip()))
         pos = m.end()
     add(raw[pos:])
     stripped = clean.rstrip()
@@ -48,7 +74,33 @@ def parse_script(path):
         clean = stripped
     if not clean:
         sys.exit('script has no spoken text')
-    return clean, tags
+    return clean, tags, beats
+
+
+def lint(text, lo, hi):
+    """Warn about sentences outside the style's word range (never blocks)."""
+    for sent in re.split(r'(?<=[.!?])\s+', text):
+        n = len(sent.split())
+        if n and not lo <= n <= hi:
+            log(f'  ! {n} words (style wants {lo}-{hi}): {sent[:70]}')
+
+
+def llm_script(topic, guide, words):
+    """--generate-script: Anthropic API if ANTHROPIC_API_KEY is set, else print the filled prompt to paste."""
+    prompt = f'{guide}\n\nWrite one {words}-word narration script about: {topic}\nOutput only the script text.'
+    key = os.environ.get('ANTHROPIC_API_KEY')
+    if key:
+        try:
+            import anthropic
+            r = anthropic.Anthropic(api_key=key).messages.create(
+                model=os.environ.get('SCRIPT_MODEL', 'claude-sonnet-5-5'), max_tokens=1500,
+                messages=[{'role': 'user', 'content': prompt}])
+            return r.content[0].text.strip()
+        except Exception as e:                                   # noqa: BLE001
+            log(f'  ! script API failed ({e}); printing the prompt instead')
+    log('No ANTHROPIC_API_KEY (or `pip install anthropic`): paste this prompt into any LLM, save the result as script.txt:\n')
+    print(prompt)
+    return None
 
 
 # ---------------------------------------------------------------- engines
@@ -84,7 +136,7 @@ def tts_kokoro(text, voice, speed):
     return r.audio.astype(np.float32), r.sample_rate, anchors
 
 
-def tts_elevenlabs(text, voice, speed, model, stability, similarity):
+def tts_elevenlabs(text, voice, speed, model, stability, similarity, style=0.0):
     from dotenv import load_dotenv
     from elevenlabs.client import ElevenLabs
     from elevenlabs import VoiceSettings
@@ -101,7 +153,7 @@ def tts_elevenlabs(text, voice, speed, model, stability, similarity):
         vid = found[0].voice_id
     res = client.text_to_speech.convert_with_timestamps(
         voice_id=vid, text=text, model_id=model, output_format='mp3_44100_128',
-        voice_settings=VoiceSettings(stability=stability, similarity_boost=similarity, speed=speed))
+        voice_settings=VoiceSettings(stability=stability, similarity_boost=similarity, style=style, speed=speed))
     g = (lambda o, k: o[k] if isinstance(o, dict) else getattr(o, k))
     audio_b64 = g(res, 'audio_base_64') if not isinstance(res, dict) else res.get('audio_base_64') or res['audio_base64']
     seg = AudioSegment.from_file(io.BytesIO(base64.b64decode(audio_b64)), format='mp3').set_channels(1)
@@ -206,8 +258,20 @@ def measure_lufs(path):
     return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', p.stderr)[-1])
 
 
-VOICE_CHAIN = ('highpass=f=80,equalizer=f=4000:t=q:w=0.9:g=2.5,'
-               'acompressor=threshold=-20dB:ratio=3.5:attack=5:release=90:makeup=3')
+def voice_chain(P):
+    return f"highpass=f={P['hpf']},{P['eq']},{P['comp']}"
+
+
+def insert_beats(audio, sr, times):
+    """Insert BEAT seconds of silence at each (remapped) time; returns audio and t -> shifted t."""
+    times = sorted(times)
+    pieces, last = [], 0
+    for t in times:
+        i = int(t * sr)
+        pieces += [audio[last:i], np.zeros(int(BEAT * sr), np.float32)]
+        last = i
+    pieces.append(audio[last:])
+    return np.concatenate(pieces), (lambda t: t + BEAT * sum(1 for b in times if t >= b - 1e-6))
 
 
 # ---------------------------------------------------------------- main
@@ -217,36 +281,61 @@ def main():
     ap.add_argument('--engine', choices=['kokoro', 'elevenlabs'], default='kokoro')
     ap.add_argument('--voice', help="kokoro: am_adam | am_adam:0.7,am_michael:0.3 (default am_adam); "
                                     "elevenlabs: Brian | Adam | <voice_id> (default Brian)")
-    ap.add_argument('--speed', type=float, default=1.10)
+    ap.add_argument('--style', choices=list(PRESETS), default='deadpan', help='delivery preset (default deadpan)')
+    ap.add_argument('--speed', type=float)
     ap.add_argument('--bgm', help='background music file (looped/trimmed to the voice)')
     ap.add_argument('--sfx-dir', default='./sfx')
     ap.add_argument('--out', default='output_mix.mp3')
     ap.add_argument('--bgm-db', type=float, default=-26.0, help='BGM level relative to the voice (LUFS), default -26')
-    ap.add_argument('--sfx-db', type=float, default=-12.0, help='gain applied to each SFX file, default -12')
+    ap.add_argument('--ambience', help='optional low room-tone/wind bed (looped), no ducking')
+    ap.add_argument('--ambience-db', type=float, default=-34.0, help='ambience level relative to the voice, default -34')
+    ap.add_argument('--style-guide', action='store_true', help='print the script-writing style guide and exit')
+    ap.add_argument('--generate-script', metavar='TOPIC', help='write script.txt for TOPIC (needs ANTHROPIC_API_KEY, else prints the prompt)')
+    ap.add_argument('--sfx-db', type=float, help='gain applied to each SFX file (deadpan -11, drive -12)')
     ap.add_argument('--eleven-model', default='eleven_multilingual_v2')
-    ap.add_argument('--stability', type=float, default=0.45)
-    ap.add_argument('--similarity', type=float, default=0.80)
+    ap.add_argument('--stability', type=float)
+    ap.add_argument('--similarity', type=float)
+    ap.add_argument('--eleven-style', type=float)
     ap.add_argument('--stems', help='dir: also write voice.wav (processed, -14 LUFS) + words.json [{w,s,e}] for the 3D film')
     ap.add_argument('--keep-temp', action='store_true')
     a = ap.parse_args()
 
-    text, tags = parse_script(a.script)
-    log(f'script: {len(text.split())} words, {len(tags)} SFX tags | engine {a.engine}')
+    P = PRESETS[a.style]
+    if a.style_guide:
+        print(STYLE_GUIDE)
+        return
+    if a.generate_script:
+        txt = llm_script(a.generate_script, STYLE_GUIDE, '150-170')
+        if txt:
+            Path(a.script).write_text(txt + '\n', encoding='utf-8')
+            log(f'wrote {a.script}; review it, then run again without --generate-script')
+        return
+    speed = a.speed or P['speed']
+    sfx_db = P['sfx_db'] if a.sfx_db is None else a.sfx_db
+    text, tags, beats = parse_script(a.script)
+    log(f"script: {len(text.split())} words, {len(tags)} SFX tags, {len(beats)} beats | engine {a.engine} | style {a.style} @ {speed}x")
+    lint(text, *P['words'])
     if a.engine == 'kokoro':
-        audio, sr, anchors = tts_kokoro(text, a.voice or 'am_adam', a.speed)
+        audio, sr, anchors = tts_kokoro(text, a.voice or P['kokoro_voice'], speed)
     else:
-        audio, sr, anchors = tts_elevenlabs(text, a.voice or 'Brian', a.speed, a.eleven_model, a.stability, a.similarity)
+        audio, sr, anchors = tts_elevenlabs(text, a.voice or P['eleven_voice'], speed, a.eleven_model,
+                                            P['stability'] if a.stability is None else a.stability,
+                                            P['similarity'] if a.similarity is None else a.similarity,
+                                            P['style'] if a.eleven_style is None else a.eleven_style)
     anchors = align_to_onset(audio, sr, anchors) if a.engine == 'kokoro' else anchors
     dur0 = len(audio) / sr
     sfx_t0 = [(char_time(anchors, i, len(text), dur0), name) for i, name in tags]
-    audio, remap = compress_silence(audio, sr, anchors)
+    beat_t0 = [char_time(anchors, i, len(text), dur0) for i in beats]
+    audio, remap1 = compress_silence(audio, sr, anchors, P['pause'])
+    audio, shift = insert_beats(audio, sr, [remap1(t) for t in beat_t0])
+    remap = lambda t: shift(remap1(t))                                   # noqa: E731
     sfx_times = [(remap(t), name) for t, name in sfx_t0]
 
     tmp = Path(tempfile.mkdtemp(prefix='shortaudio_'))
     raw = tmp / 'voice_raw.wav'
     AudioSegment(np.clip(audio * 32767, -32768, 32767).astype(np.int16).tobytes(), frame_rate=sr, sample_width=2, channels=1).export(raw, format='wav')
     voice = tmp / 'voice.wav'
-    loudnorm_two_pass(raw, voice, pre=VOICE_CHAIN)                       # HPF + presence + comp + -14 LUFS
+    loudnorm_two_pass(raw, voice, pre=voice_chain(P))                    # HPF + clarity + comp + -14 LUFS
     vseg = AudioSegment.from_wav(voice)
     total_ms = len(vseg) + 400                                           # tail so the last SFX can ring out
     log(f'  voice: {len(vseg) / 1000:.2f}s @ {measure_lufs(voice):.1f} LUFS')
@@ -272,7 +361,7 @@ def main():
         if not f:
             log(f'  ! missing SFX {name} in {sdir} (skipped)')
             continue
-        s = AudioSegment.from_file(f).set_frame_rate(SR).set_channels(1) + a.sfx_db
+        s = AudioSegment.from_file(f).set_frame_rate(SR).set_channels(1) + sfx_db
         sfx_track = sfx_track.overlay(s, position=int(t * 1000))
         log(f'  sfx {name} at {t:.2f}s')
     sfx_wav = tmp / 'sfx.wav'
@@ -284,17 +373,27 @@ def main():
     inputs, graph = ['-i', str(pad)], []
     mix_in = ['[v1]']
     graph.append('[0:a]asplit=2[v1][v2]' if a.bgm else '[0:a]anull[v1]')
+    vl = measure_lufs(voice)
+    nxt = 1
     if a.bgm:
-        bgm_lufs = measure_lufs(a.bgm)
-        gain = (measure_lufs(voice) + a.bgm_db) - bgm_lufs
+        gain = (vl + a.bgm_db) - measure_lufs(a.bgm)
         inputs += ['-stream_loop', '-1', '-i', a.bgm]
-        graph += [f'[1:a]aresample={SR},aformat=channel_layouts=mono,atrim=0:{dur:.3f},volume={gain:.2f}dB,'
+        graph += [f'[{nxt}:a]aresample={SR},aformat=channel_layouts=mono,atrim=0:{dur:.3f},volume={gain:.2f}dB,'
                   f'afade=t=out:st={dur - 1.2:.2f}:d=1.2[b]',
                   '[b][v2]sidechaincompress=threshold=0.02:ratio=8:attack=15:release=350:makeup=1[bd]']
         mix_in.append('[bd]')
+        nxt += 1
         log(f'  bgm gain {gain:+.1f} dB (target {a.bgm_db} LU vs voice), ducked by sidechain')
+    if a.ambience:
+        gain = (vl + a.ambience_db) - measure_lufs(a.ambience)
+        inputs += ['-stream_loop', '-1', '-i', a.ambience]
+        graph.append(f'[{nxt}:a]aresample={SR},aformat=channel_layouts=mono,atrim=0:{dur:.3f},volume={gain:.2f}dB,'
+                     f'afade=t=in:d=0.5,afade=t=out:st={dur - 1.0:.2f}:d=1.0[amb]')
+        mix_in.append('[amb]')
+        nxt += 1
+        log(f'  ambience gain {gain:+.1f} dB ({a.ambience_db} LU vs voice)')
     inputs += ['-i', str(sfx_wav)]
-    mix_in.append(f'[{2 if a.bgm else 1}:a]')
+    mix_in.append(f'[{nxt}:a]')
     graph.append(''.join(mix_in) + f'amix=inputs={len(mix_in)}:duration=first:normalize=0:dropout_transition=0[m]')
     premix = tmp / 'premix.wav'
     ff(inputs + ['-filter_complex', ';'.join(graph), '-map', '[m]', '-ar', str(SR), '-ac', '1', str(premix)])
