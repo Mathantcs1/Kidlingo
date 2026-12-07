@@ -1,0 +1,11 @@
+# QA checklist (run before every draft)
+- [ ] Hook visible and voiced within 3 s; frame 0 never empty.
+- [ ] Contact sheet every 1.5-2.5 s read in readable chunks; stills at each scene start and end.
+- [ ] No text over text or over props; captions never cover the speaker's face; all text inside the safe area; sentence case; no glow; fonts are real (Inter, not default).
+- [ ] Numbers on screen match the script/facts; reenactments labelled; schematic graphics labelled; sources shown as small text.
+- [ ] Captions word-timed from words.json; <= 2 rows; speaker colour dot; holds >= 1 s.
+- [ ] Characters animate (sway/bob on speech, breathing, ambient motion); no dead holds over 2.5 s; joins carry the subject.
+- [ ] Voice lines each pass speech-to-text; names and numbers checked; owner told what was not heard.
+- [ ] Master -14 LUFS, true peak <= -1 dB; blackdetect = 0; duration matches the timeline.
+- [ ] Ends with the voiced subscribe ask + Subscribe chip; description and pinned comment have "Subscribe for more" and no how-it-was-made lines.
+- [ ] Say plainly what was not watched or listened to; remind the owner of the synthetic-content question.

@@ -1,0 +1,14 @@
+# Lessons (grandma Short, Dec 2026)
+1. **Outline-only vector characters and flat panels read as amateur**, even with good motion. What fixed it: illustrated plates (depth, lamp light, texture) + shaded cut-out characters + ivory caption labels + ambient motion. Do not ship flat-panel art unless the owner chooses the code-only route.
+2. **Plates are 9:16 (1152x2048)** so they fill the canvas exactly; place characters in plate coordinates by their feet; move the camera, not the sprites.
+3. **Split-frame shots**: stack two viewports (room above, cubicle below); when the room grows, shrink the other to a picture-in-picture. Keep captions out of panels.
+4. **Joins that carry the subject**: the incoming scene starts at its own frame 0 under a growing iris/push mask while the outgoing scene keeps running. Remotion `Sequence` cannot start before its `from`, so do not try to pre-roll.
+5. **Voice**: a cloned/long-read voice ran 133 s against a 96 s plan. Trim edge silence, compress mid-line pauses to about 0.2 s, then atempo 1.2-1.3x (granny lower, 1.18); expect the owner to accept 1:48. Always present both takes if asked. Speech-to-text can mis-hear names ("scammer" heard as "camera", "Apate" as "Abate"): flag to the owner, do not edit around.
+6. **Word timing** from faster-whisper (first-word start can be slightly negative: clamp at 0). Map display words to ASR words by index scaling when spelling differs.
+7. **Cinetic taste rules** (sentence case titles, no uppercase mono labels, no glow on text, no screen shake, joins carry the subject) removed most "template" tells.
+8. **Maps**: open Natural Earth land (world-atlas land-50m, ISC) + d3-geo orthographic globe works with no downloads; draw no borders; label dots/routes schematic. Pick the LARGEST polygon matching the centroid when sampling dots (small islands can match first).
+9. **ffmpeg**: Lemo's `mux.sh` needs ffmpeg 7+. If only 6.x exists: download the static 7.x build, verify the published MD5 before use (the permission layer blocks unverified binaries), prepend it to PATH for the build only.
+10. **Rendering**: Remotion with `--gl=swangle --concurrency=4 --muted --crf=17` rendered 2,606 frames at 1080x1920 in about 5 min on 4 CPUs with no GPU. Use `remotion still` on a few frames for look checks (about 10 s each). Run renders in the background and poll the log for `Encoded N/N` (do not `pgrep` your own command line).
+11. **Sheets**: the Cinetic `frames.mjs sheet` labels seconds at 30 fps; at 24 fps divide the frame number by 24.
+12. **Credits**: the full art set (13 images) cost 156 vidIQ credits (12 each); test set first (3 images) then the rest after the owner's yes.
+13. Safe-area and caption collisions were the most common fixes: captions sit at y 1368-1480; scene text goes above 1340; nothing important in the bottom 15%.
